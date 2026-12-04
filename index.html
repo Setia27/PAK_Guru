@@ -30,3 +30,531 @@
   </iframe>
 </body>
 </html>
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #f0f2f5; margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 1000px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 16px 24px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 20px; }
+    .header h2 { margin: 0; color: #0d6efd; font-size: 20px; }
+    .header-brand { display: flex; align-items: center; gap: 15px; }
+    .school-logo { height: 50px; width: auto; object-fit: contain; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 16px; border: none; border-radius: 8px; background: #fff; cursor: pointer; font-weight: bold; color: #555; }
+    .tab-btn.active { background: #0d6efd; color: #fff; }
+    .card { background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: none; }
+    .card.active { display: block; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: bold; margin-bottom: 5px; font-size: 13px; }
+    input, select { width: 100%; padding: 9px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+    .row { display: flex; gap: 12px; }
+    .col { flex: 1; }
+    .btn { padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .btn-primary { background: #0d6efd; color: #fff; width: 100%; }
+    .btn-success { background: #198754; color: #fff; width: 100%; }
+    .btn-dark { background: #212529; color: #fff; padding: 6px 12px; font-size: 12px; }
+    .btn-outline { background: #fff; border: 1px solid #ccc; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 14px; }
+    th { background: #f8f9fa; }
+    .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+    .badge-ok { background: #d1e7dd; color: #0f5132; }
+    .badge-no { background: #fff3cd; color: #664d03; }
+    .modal-bg { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+    .modal-box { background: #fff; padding: 24px; border-radius: 10px; width: 90%; max-width: 450px; }
+    .ttd-options { display: flex; gap: 10px; margin-top: 6px; }
+    .ttd-options label { flex: 1; border: 1px solid #ccc; padding: 10px; border-radius: 6px; text-align: center; cursor: pointer; }
+    .alert-box { background: #d1e7dd; color: #0f5132; padding: 12px; border-radius: 6px; margin-top: 12px; display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="header-brand">
+      <img id="logoSekolah" src="" alt="Logo SMAN 1 Lembang" class="school-logo">
+      <div>
+        <h2>Sistem Penetapan Angka Kredit (PAK) Guru</h2>
+        <small>SMAN 1 Lembang - Cabang Dinas Pendidikan Wilayah VI</small>
+      </div>
+    </div>
+    <button type="button" class="btn btn-outline" onclick="loadData()">Muat Ulang</button>
+  </div>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" onclick="bukaTab('tab-monitoring', this)">Monitoring & Cetak PAK</button>
+    <button type="button" class="tab-btn" onclick="bukaTab('tab-input', this)">Input Penilaian Kinerja</button>
+    <button type="button" class="tab-btn" onclick="bukaTab('tab-naik', this)">Proses Naik Pangkat (Reset 0)</button>
+    <button type="button" class="tab-btn" onclick="bukaTab('tab-guru', this)">Tambah Guru Baru</button>
+  </div>
+
+  <div id="tab-monitoring" class="card active">
+    <input type="text" id="cariGuru" placeholder="Ketik nama atau NIP guru untuk mencari..." onkeyup="filterTabel()">
+    <table>
+      <thead>
+        <tr><th>Nama / NIP</th><th>Golongan / Jenjang</th><th>Total AK</th><th>Target</th><th>Status</th><th>Aksi</th></tr>
+      </thead>
+      <tbody id="tbodyGuru"><tr><td colspan="6" style="text-align:center;">Memuat data dari Google Sheets...</td></tr></tbody>
+    </table>
+  </div>
+
+  <div id="tab-input" class="card">
+  <h3 style="margin-top:0;">Input Hasil Penilaian Kinerja</h3>
+  <form onsubmit="submitPenilaian(event)">
+    <div class="form-group">
+      <label>Pilih Guru</label>
+      <select id="pilihGuruInput" onchange="cekStatusInput()" required></select>
+    </div>
+    <div class="row">
+      <div class="col form-group">
+        <label>Tahun</label>
+        <input type="number" id="tahunInput" value="2026" oninput="cekStatusInput()" required>
+      </div>
+      <div class="col form-group">
+        <label>Jumlah Bulan</label>
+        <select id="bulanInput" onchange="ubahPeriodeOtomatis(); cekStatusInput();">
+          <option value="12">12 Bulan (1 Tahun)</option>
+          <option value="6">6 Bulan (Semester)</option>
+          <option value="3">3 Bulan (Triwulan)</option>
+          <option value="4">4 Bulan (Sept - Des)</option>
+          <option value="5">5 Bulan (Agust - Des)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Keterangan Periode</label>
+      <input type="text" id="periodeInput" value="Januari s.d Desember" oninput="cekStatusInput()" required>
+    </div>
+    <div class="form-group">
+      <label>Predikat Kinerja</label>
+      <select id="predikatInput" required>
+        <option value="Sangat Baik">Sangat Baik (150%)</option>
+        <option value="Baik">Baik (100%)</option>
+        <option value="Butuh Perbaikan">Butuh Perbaikan (75%)</option>
+        <option value="Kurang">Kurang (50%)</option>
+      </select>
+    </div>
+    <button type="submit" class="btn btn-primary" id="btnSimpanNilai">Simpan & Hitung Angka Kredit</button>
+  </form>
+</div>
+
+  <div id="tab-naik" class="card">
+    <h3 style="margin-top:0; color:#198754;">Update Kenaikan Pangkat Guru</h3>
+    <p style="font-size:13px; color:#666;">Golongan akan diperbarui, riwayat lama diarsipkan, dan saldo AK direset menjadi <b>0</b>.</p>
+    <form onsubmit="submitNaikPangkat(event)">
+      <div class="form-group"><label>Pilih Guru</label><select id="pilihGuruNaik" required></select></div>
+      <div class="row">
+        <div class="col form-group"><label>Golongan Baru</label>
+          <select id="golBaru" required>
+            <option value="III/b">III/b - Penata Muda Tk.I</option>
+            <option value="III/c">III/c - Penata</option>
+            <option value="III/d">III/d - Penata Tk.I</option>
+            <option value="IV/a">IV/a - Pembina</option>
+            <option value="IV/b">IV/b - Pembina Tk.I</option>
+            <option value="IV/c">IV/c - Pembina Utama Muda</option>
+            <option value="IV/d">IV/d - Pembina Utama Madya</option>
+          </select>
+        </div>
+        <div class="col form-group"><label>TMT Golongan Baru</label><input type="text" id="tmtBaru" placeholder="01-10-2026" required></div>
+      </div>
+      <button type="submit" class="btn btn-success">Konfirmasi Naik Pangkat & Reset Saldo 0</button>
+    </form>
+  </div>
+
+  <div id="tab-guru" class="card">
+    <h3 style="margin-top:0;">Tambah Data Master Guru</h3>
+    <form onsubmit="submitGuruBaru(event)">
+      <div class="row">
+        <div class="col form-group"><label>NIP (Tanpa Spasi)</label><input type="text" id="gNip" required></div>
+        <div class="col form-group"><label>Nama Lengkap & Gelar</label><input type="text" id="gNama" required></div>
+      </div>
+      <div class="row">
+        <div class="col form-group"><label>No. Seri Karpeg</label><input type="text" id="gKarpeg"></div>
+        <div class="col form-group"><label>Tempat / Tgl Lahir</label><input type="text" id="gTtl" placeholder="BANDUNG/24-12-1980"></div>
+      </div>
+      <div class="row">
+        <div class="col form-group"><label>Jenis Kelamin</label><select id="gJk"><option>PEREMPUAN</option><option>LAKI-LAKI</option></select></div>
+        <div class="col form-group"><label>Golongan</label><select id="gGol"><option>III/a</option><option>III/b</option><option>III/c</option><option>III/d</option><option>IV/a</option><option>IV/b</option><option>IV/c</option></select></div>
+        <div class="col form-group"><label>TMT Golongan</label><input type="text" id="gTmt" placeholder="01-10-2022"></div>
+      </div>
+      <div class="row">
+        <div class="col form-group"><label>Jabatan / TMT</label><input type="text" id="gJabatan" placeholder="GURU AHLI MUDA/01-10-2022"></div>
+        <div class="col form-group"><label>Saldo AK Awal (Isi 0 jika baru)</label><input type="number" step="any" id="gAkAwal" value="0"></div>
+      </div>
+      <button type="submit" class="btn btn-primary">Simpan Data Guru</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalCetak">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 style="margin:0;">Cetak 3 Dokumen PAK (PDF)</h3>
+      <button type="button" class="btn btn-outline" onclick="tutupModal()">X</button>
+    </div>
+    <input type="hidden" id="cetakNip">
+    <p>Guru: <strong id="cetakNama"></strong></p>
+    <div class="form-group"><label>Nomor Urut Surat Awal (Konversi)</label><input type="number" id="cetakNomor" placeholder="Contoh: 1849" required></div>
+    <div class="form-group"><label>Tanggal Penetapan Surat</label><input type="date" id="cetakTanggal" required></div>
+    <div class="form-group"><label>Periode Penilaian di Kop Surat</label><input type="text" id="cetakPeriode" value="01-01-2026 s.d 31-12-2026" required></div>
+        <div class="form-group">
+      <label>Cetak Riwayat Sampai Tahun:</label>
+      <select id="cetakTahunBatas">
+        <option value="ALL">Semua Tahun Aktif (Terbaru)</option>
+        <option value="2025">Sampai Tahun 2025</option>
+        <option value="2024">Sampai Tahun 2024 (2022 - 2024)</option>
+        <option value="2023">Sampai Tahun 2023 (2022 - 2023)</option>
+        <option value="2022">Hanya Tahun 2022 (Saldo Awal)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Pilih Format Tanda Tangan:</label>
+      <div class="ttd-options">
+        <label><input type="radio" name="jenisTtd" value="BASAH" checked style="width:auto;"> TTD Basah</label>
+        <label><input type="radio" name="jenisTtd" value="TTE" style="width:auto;"> TTE Elektronik</label>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" id="btnGeneratePdf" onclick="prosesCetakPdf()">Buat & Unduh PDF 3 Halaman</button>
+    <div id="hasilPdfBox" class="alert-box"></div>
+  </div>
+</div>
+
+<?!= include('JavaScript'); ?>
+</body>
+<script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbyqtaPpfQcLw19k_nQTHmYHK6n0F4QlQhYOvb0a9YBskBPMXSXyJSLagBxp-MJMWAJt/exec";
+
+  // Jembatan otomatis agar semua panggilan google.script.run berjalan via fetch API
+  window.google = {
+    script: {
+      run: (function() {
+        function createRunner(successCb, failureCb) {
+          return new Proxy({}, {
+            get: function(_, prop) {
+              if (prop === 'withSuccessHandler') {
+                return function(cb) { return createRunner(cb, failureCb); };
+              }
+              if (prop === 'withFailureHandler') {
+                return function(cb) { return createRunner(successCb, cb); };
+              }
+              return function() {
+                var args = Array.prototype.slice.call(arguments);
+                var reqPromise;
+
+                if (prop === 'getInitialData') {
+                  reqPromise = fetch(API_URL + '?action=init').then(r => r.json());
+                } else if (prop === 'getRiwayatInputAktif') {
+                  reqPromise = fetch(API_URL + '?action=riwayat').then(r => r.json());
+                } else if (prop === 'getLogoBase64') {
+                  reqPromise = fetch(API_URL + '?action=logo').then(r => r.json()).then(d => d.logo);
+                } else {
+                  var payload = { action: prop };
+                  if (prop === 'simpanPenilaian') payload = { action: 'simpanPenilaian', data: args[0] };
+                  else if (prop === 'prosesNaikPangkat') payload = { action: 'naikPangkat', nip: args[0], gol: args[1], pangkat: args[2], tmt: args[3] };
+                  else if (prop === 'tambahGuruBaru') payload = { action: 'guruBaru', data: args[0] };
+                  else if (prop === 'generatePDFPAK') payload = { action: 'cetakPdf', params: args[0] };
+
+                  reqPromise = fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                  }).then(r => r.json());
+                }
+
+                reqPromise
+                  .then(function(res) { if (successCb) successCb(res); })
+                  .catch(function(err) { if (failureCb) failureCb(err); else console.error(err); });
+              };
+            }
+          });
+        }
+        return createRunner(null, null);
+      })()
+    }
+  };
+
+  var dataGuruGlobal = [];
+  var riwayatInputGlobal = [];
+
+  // 1. Panggil logo dari Google Drive
+  google.script.run.withSuccessHandler(function(base64Url) {
+    document.getElementById('logoSekolah').src = base64Url;
+  }).getLogoBase64();
+
+  // 2. Muat riwayat input aktif saat halaman pertama dibuka
+  function muatRiwayatInput() {
+    google.script.run.withSuccessHandler(function(list) {
+      riwayatInputGlobal = list || [];
+      cekStatusInput();
+    }).getRiwayatInputAktif();
+  }
+  muatRiwayatInput();
+
+  function bukaTab(tabId, btn) {
+    var cards = document.querySelectorAll('.card');
+    for (var i = 0; i < cards.length; i++) { cards[i].classList.remove('active'); }
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var j = 0; j < btns.length; j++) { btns[j].classList.remove('active'); }
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function loadData() {
+    var tbody = document.getElementById('tbodyGuru');
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Sedang mengambil data...</td></tr>';
+    google.script.run.withSuccessHandler(function(res) {
+      dataGuruGlobal = res.guruList || [];
+      renderTabel(dataGuruGlobal);
+      isiDropdownGuru(dataGuruGlobal);
+    }).withFailureHandler(function(err) {
+      tbody.innerHTML = '<tr><td colspan="6" style="color:red;">Error: ' + err.message + '</td></tr>';
+    }).getInitialData();
+  }
+
+  function renderTabel(list) {
+    var tbody = document.getElementById('tbodyGuru');
+    tbody.innerHTML = '';
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">Belum ada data guru.</td></tr>';
+      return;
+    }
+    for (var i = 0; i < list.length; i++) {
+      var g = list[i];
+      var tr = document.createElement('tr');
+      
+      var td1 = document.createElement('td');
+      var bNama = document.createElement('strong');
+      bNama.textContent = g.nama;
+      var br1 = document.createElement('br');
+      var smNip = document.createElement('small');
+      smNip.style.color = '#666';
+      smNip.textContent = 'NIP. ' + g.nip;
+      td1.appendChild(bNama); td1.appendChild(br1); td1.appendChild(smNip);
+      
+      var td2 = document.createElement('td');
+      var txGol = document.createTextNode(g.golongan);
+      var br2 = document.createElement('br');
+      var smJen = document.createElement('small');
+      smJen.style.color = '#666';
+      smJen.textContent = g.jenjang;
+      td2.appendChild(txGol); td2.appendChild(br2); td2.appendChild(smJen);
+      
+      var td3 = document.createElement('td');
+      td3.style.fontWeight = 'bold';
+      td3.style.color = '#0d6efd';
+      td3.textContent = g.totalAk.toLocaleString('id-ID');
+      
+      var td4 = document.createElement('td');
+      td4.textContent = g.minPangkat;
+      
+      var td5 = document.createElement('td');
+      var sp = document.createElement('span');
+      var siap = g.totalAk >= g.minPangkat;
+      sp.className = siap ? 'badge badge-ok' : 'badge badge-no';
+      sp.textContent = siap ? 'Memenuhi Syarat (+' + g.selisihPangkat.toFixed(2) + ')' : 'Kurang ' + Math.abs(g.selisihPangkat).toFixed(2);
+      td5.appendChild(sp);
+      
+      var td6 = document.createElement('td');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-dark';
+      btn.textContent = 'Cetak PDF';
+      btn.setAttribute('data-nip', g.nip);
+      btn.setAttribute('data-nama', g.nama);
+      btn.onclick = function() {
+        bukaModalCetak(this.getAttribute('data-nip'), this.getAttribute('data-nama'));
+      };
+      td6.appendChild(btn);
+
+      tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+      tr.appendChild(td4); tr.appendChild(td5); tr.appendChild(td6);
+      tbody.appendChild(tr);
+    }
+  }
+
+  function isiDropdownGuru(list) {
+  var sel1 = document.getElementById('pilihGuruInput');
+  var sel2 = document.getElementById('pilihGuruNaik');
+  
+  // 1. Simpan pilihan guru yang sedang aktif sebelum daftar di-reset
+  var nipTerpilih1 = sel1.value;
+  var nipTerpilih2 = sel2.value;
+
+  sel1.innerHTML = ''; 
+  sel2.innerHTML = '';
+
+  for (var i = 0; i < list.length; i++) {
+    var g = list[i];
+    var opt1 = document.createElement('option');
+    opt1.value = g.nip; opt1.textContent = g.nama + ' (' + g.golongan + ')';
+    sel1.appendChild(opt1);
+
+    var opt2 = document.createElement('option');
+    opt2.value = g.nip; opt2.textContent = g.nama + ' (' + g.golongan + ')';
+    sel2.appendChild(opt2);
+  }
+
+  // 2. Kembalikan pilihan guru sebelumnya jika masih ada di daftar
+  if (nipTerpilih1) sel1.value = nipTerpilih1;
+  if (nipTerpilih2) sel2.value = nipTerpilih2;
+
+  // 3. Cek apakah guru yang terpilih sudah diinputkan atau belum
+  cekStatusInput();
+  
+}
+function cekStatusInput() {
+  var nip = document.getElementById('pilihGuruInput').value;
+  var tahun = document.getElementById('tahunInput').value.trim();
+  var periode = document.getElementById('periodeInput').value.trim().toLowerCase();
+  var btn = document.getElementById('btnSimpanNilai');
+
+  if (!nip || !btn) return;
+
+  var sudahAda = false;
+  for (var i = 0; i < riwayatInputGlobal.length; i++) {
+    var item = riwayatInputGlobal[i];
+    if (item.nip === nip && item.tahun === tahun && item.periode === periode) {
+      sudahAda = true;
+      break;
+    }
+  }
+
+  if (sudahAda) {
+    btn.disabled = true;
+    btn.textContent = 'Sudah Diinputkan';
+    btn.style.background = '#6c757d'; // Warna abu-abu tanda terkunci
+    btn.style.cursor = 'not-allowed';
+  } else {
+    btn.disabled = false;
+    btn.textContent = 'Simpan & Hitung Angka Kredit';
+    btn.style.background = '#0d6efd'; // Kembali biru normal
+    btn.style.cursor = 'pointer';
+  }
+}
+  function filterTabel() {
+    var q = document.getElementById('cariGuru').value.toLowerCase();
+    var filtered = dataGuruGlobal.filter(function(g) { return g.nama.toLowerCase().indexOf(q) !== -1 || g.nip.indexOf(q) !== -1; });
+    renderTabel(filtered);
+  }
+
+  function ubahPeriodeOtomatis() {
+    var b = document.getElementById('bulanInput').value;
+    var map = { '12': 'Januari s.d Desember', '6': 'Januari s.d Juni', '3': 'Juli s.d September', '4': 'September s.d Desember', '5': 'Agustus s.d Desember' };
+    document.getElementById('periodeInput').value = map[b] || '';
+  }
+
+  function submitPenilaian(e) {
+  e.preventDefault();
+  var btn = document.getElementById('btnSimpanNilai');
+  btn.disabled = true; 
+  btn.textContent = 'Menyimpan...';
+
+  var form = {
+    nip: document.getElementById('pilihGuruInput').value,
+    tahun: document.getElementById('tahunInput').value,
+    jumlahBulan: document.getElementById('bulanInput').value,
+    periode: document.getElementById('periodeInput').value,
+    predikat: document.getElementById('predikatInput').value
+  };
+
+  google.script.run.withSuccessHandler(function(res) {
+    if (res.success === false) {
+      alert(res.message);
+      cekStatusInput();
+      return;
+    }
+
+    alert('Berhasil disimpan! Angka kredit didapat: ' + res.akDidapat);
+    
+    // Langsung tambahkan ke memori riwayat lokal agar tombol langsung terkunci
+    riwayatInputGlobal.push({
+      nip: form.nip.trim(),
+      tahun: form.tahun.toString().trim(),
+      periode: form.periode.toString().trim().toLowerCase()
+    });
+
+    cekStatusInput(); // Langsung ubah tombol menjadi "Sudah Diinputkan"
+    loadData();       // Muat ulang tabel monitoring (nama guru tetap bertahan)
+  }).simpanPenilaian(form);
+}
+
+  function submitNaikPangkat(e) {
+    e.preventDefault();
+    if (!confirm('Yakin memproses kenaikan pangkat? Saldo AK guru akan direset menjadi 0.')) return;
+    var gol = document.getElementById('golBaru').value;
+    var mapPangkat = { 'III/b':'PENATA MUDA TK.I', 'III/c':'PENATA', 'III/d':'PENATA TK.I', 'IV/a':'PEMBINA', 'IV/b':'PEMBINA TK.I', 'IV/c':'PEMBINA UTAMA MUDA', 'IV/d':'PEMBINA UTAMA MADYA' };
+    google.script.run.withSuccessHandler(function() {
+      alert('Pangkat berhasil diperbarui dan saldo AK direset ke 0!');
+      loadData();
+    }).prosesNaikPangkat(document.getElementById('pilihGuruNaik').value, gol, mapPangkat[gol], document.getElementById('tmtBaru').value);
+  }
+
+  function submitGuruBaru(e) {
+    e.preventDefault();
+    var gol = document.getElementById('gGol').value;
+    var mapPangkat = { 'III/a':'PENATA MUDA', 'III/b':'PENATA MUDA TK.I', 'III/c':'PENATA', 'III/d':'PENATA TK.I', 'IV/a':'PEMBINA', 'IV/b':'PEMBINA TK.I', 'IV/c':'PEMBINA UTAMA MUDA' };
+    var data = {
+      nip: document.getElementById('gNip').value,
+      nama: document.getElementById('gNama').value,
+      karpeg: document.getElementById('gKarpeg').value,
+      ttl: document.getElementById('gTtl').value,
+      jk: document.getElementById('gJk').value,
+      pangkat: mapPangkat[gol],
+      golongan: gol,
+      tmtGol: document.getElementById('gTmt').value,
+      jabatan: document.getElementById('gJabatan').value,
+      akAwal: document.getElementById('gAkAwal').value
+    };
+    google.script.run.withSuccessHandler(function() {
+      alert('Guru baru berhasil ditambahkan!');
+      e.target.reset();
+      loadData();
+    }).tambahGuruBaru(data);
+  }
+
+  function bukaModalCetak(nip, nama) {
+    document.getElementById('cetakNip').value = nip;
+    document.getElementById('cetakNama').textContent = nama;
+    document.getElementById('hasilPdfBox').style.display = 'none';
+    document.getElementById('modalCetak').style.display = 'flex';
+  }
+
+  function tutupModal() {
+    document.getElementById('modalCetak').style.display = 'none';
+  }
+
+  function prosesCetakPdf() {
+    var btn = document.getElementById('btnGeneratePdf');
+    btn.disabled = true; btn.textContent = 'Sedang menyusun 3 halaman PDF...';
+    var params = {
+      nip: document.getElementById('cetakNip').value,
+      nomorAwal: document.getElementById('cetakNomor').value,
+      tanggalPak: document.getElementById('cetakTanggal').value,
+      periodeSurat: document.getElementById('cetakPeriode').value,
+      tahunBatas: document.getElementById('cetakTahunBatas').value,
+      jenisTtd: document.querySelector('input[name="jenisTtd"]:checked').value
+    };
+    google.script.run.withSuccessHandler(function(res) {
+      btn.disabled = false; btn.textContent = 'Buat & Unduh PDF 3 Halaman';
+      var box = document.getElementById('hasilPdfBox');
+      box.style.display = 'block';
+      box.innerHTML = '';
+      var b = document.createElement('strong'); b.textContent = 'PDF berhasil dibuat! ';
+      var a1 = document.createElement('a'); a1.href = res.downloadUrl; a1.target = '_blank'; a1.textContent = 'Download PDF';
+      var sp = document.createTextNode(' | ');
+      var a2 = document.createElement('a'); a2.href = res.url; a2.target = '_blank'; a2.textContent = 'Lihat di Drive';
+      box.appendChild(b); box.appendChild(a1); box.appendChild(sp); box.appendChild(a2);
+    }).withFailureHandler(function(err) {
+      btn.disabled = false; btn.textContent = 'Buat & Unduh PDF 3 Halaman';
+      alert('Terjadi kesalahan: ' + err.message);
+    }).generatePDFPAK(params);
+  }
+
+  document.getElementById('cetakTanggal').valueAsDate = new Date();
+  loadData();
+</script>
+</html>
+
