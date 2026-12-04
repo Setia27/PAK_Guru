@@ -255,13 +255,25 @@ function cekStatusInput() {
   }).simpanPenilaian(form);
 }
 
-  function submitNaikPangkat(e) {
+    function submitNaikPangkat(e) {
     e.preventDefault();
-    if (!confirm('Yakin memproses kenaikan pangkat? Saldo AK guru akan direset menjadi 0.')) return;
+    if (!confirm('Yakin memproses pembaruan pangkat guru ini? (Saldo AK hanya akan direset ke 0 jika naik jenjang jabatan)')) return;
     var gol = document.getElementById('golBaru').value;
-    var mapPangkat = { 'III/b':'PENATA MUDA TK.I', 'III/c':'PENATA', 'III/d':'PENATA TK.I', 'IV/a':'PEMBINA', 'IV/b':'PEMBINA TK.I', 'IV/c':'PEMBINA UTAMA MUDA', 'IV/d':'PEMBINA UTAMA MADYA' };
-    google.script.run.withSuccessHandler(function() {
-      alert('Pangkat berhasil diperbarui dan saldo AK direset ke 0!');
+    var mapPangkat = { 
+      'III/b':'PENATA MUDA TK.I', 
+      'III/c':'PENATA', 
+      'III/d':'PENATA TK.I', 
+      'IV/a':'PEMBINA', 
+      'IV/b':'PEMBINA TK.I', 
+      'IV/c':'PEMBINA UTAMA MUDA', 
+      'IV/d':'PEMBINA UTAMA MADYA' 
+    };
+    google.script.run.withSuccessHandler(function(res) {
+      if (res && res.naikJenjang) {
+        alert('Pangkat & Jenjang berhasil diperbarui! Riwayat lama diarsipkan dan saldo AK direset ke 0.');
+      } else {
+        alert('Pangkat & Golongan berhasil diperbarui! Karena masih dalam jenjang yang sama, saldo AK sebelumnya tetap dipertahankan.');
+      }
       loadData();
     }).prosesNaikPangkat(document.getElementById('pilihGuruNaik').value, gol, mapPangkat[gol], document.getElementById('tmtBaru').value);
   }
