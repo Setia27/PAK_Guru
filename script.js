@@ -74,6 +74,8 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyqtaPpfQcLw19k_nQTHmYH
     for (var j = 0; j < btns.length; j++) { btns[j].classList.remove('active'); }
     document.getElementById(tabId).classList.add('active');
     btn.classList.add('active');
+    if (tabId === 'tab-naik') {
+    setGolonganOtomatis();
   }
 
   function loadData() {
