@@ -77,6 +77,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyqtaPpfQcLw19k_nQTHmYH
     if (tabId === 'tab-naik') {
     setGolonganOtomatis();
   }
+  }
 
   function loadData() {
     var tbody = document.getElementById('tbodyGuru');
