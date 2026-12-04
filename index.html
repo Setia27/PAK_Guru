@@ -19,12 +19,15 @@
     <button type="button" class="btn btn-outline" onclick="loadData()">Muat Ulang</button>
   </div>
 
-  <div class="tabs">
-    <button type="button" class="tab-btn active" onclick="bukaTab('tab-monitoring', this)">Monitoring & Cetak PAK</button>
-    <button type="button" class="tab-btn" onclick="bukaTab('tab-input', this)">Input Penilaian Kinerja</button>
-    <button type="button" class="tab-btn" onclick="bukaTab('tab-naik', this)">Update Kenaikan Pangkat</button>
-    <button type="button" class="tab-btn" onclick="bukaTab('tab-guru', this)">Tambah Guru Baru</button>
-  </div>
+    <div class="main-layout">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="bukaTab('tab-monitoring', this)">Monitoring & Cetak PAK</button>
+      <button type="button" class="tab-btn" onclick="bukaTab('tab-input', this)">Input Penilaian Kinerja</button>
+      <button type="button" class="tab-btn" onclick="bukaTab('tab-naik', this)">Update Kenaikan Pangkat</button>
+      <button type="button" class="tab-btn" onclick="bukaTab('tab-guru', this)">Tambah Guru Baru</button>
+    </div>
+
+    <div class="content-area">
 
   <div id="tab-monitoring" class="card active">
     <input type="text" id="cariGuru" placeholder="Ketik nama atau NIP guru untuk mencari..." onkeyup="filterTabel()">
@@ -155,6 +158,8 @@
     <button type="button" class="btn btn-primary" id="btnGeneratePdf" onclick="prosesCetakPdf()">Buat & Unduh PDF 3 Halaman</button>
     <div id="hasilPdfBox" class="alert-box"></div>
   </div>
+</div>
+</div>
 </div>
 
 </body>
