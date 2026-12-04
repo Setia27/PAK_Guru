@@ -51,14 +51,17 @@
         <label>Tahun</label>
         <input type="number" id="tahunInput" value="2026" oninput="cekStatusInput()" required>
       </div>
-      <div class="col form-group">
+            <div class="col form-group">
         <label>Jumlah Bulan</label>
         <select id="bulanInput" onchange="ubahPeriodeOtomatis(); cekStatusInput();">
-          <option value="12">12 Bulan (1 Tahun)</option>
-          <option value="6">6 Bulan (Semester)</option>
-          <option value="3">3 Bulan (Triwulan)</option>
-          <option value="4">4 Bulan (Sept - Des)</option>
+          <option value="12">12 Bulan (1 Tahun / Jan - Des)</option>
+          <option value="9">9 Bulan (Triwulan I - III / Jan - Sep)</option>
+          <option value="6">6 Bulan (Semester / Jan - Jun)</option>
           <option value="5">5 Bulan (Agust - Des)</option>
+          <option value="4">4 Bulan (Sept - Des)</option>
+          <option value="3">3 Bulan (Triwulan / Jan - Mar)</option>
+          <option value="2">2 Bulan (Jan - Feb)</option>
+          <option value="1">1 Bulan (Januari)</option>
         </select>
       </div>
     </div>
