@@ -215,11 +215,21 @@ function cekStatusInput() {
   }
 
   function ubahPeriodeOtomatis() {
-    var b = document.getElementById('bulanInput').value;
-    var map = { '12': 'Januari s.d Desember', '6': 'Januari s.d Juni', '3': 'Juli s.d September', '4': 'September s.d Desember', '5': 'Agustus s.d Desember' };
-    document.getElementById('periodeInput').value = map[b] || '';
+  var bln = document.getElementById('bulanInput').value;
+  var mapPeriode = {
+    '12': 'Januari s.d Desember',
+    '9':  'Januari s.d September',
+    '6':  'Januari s.d Juni',
+    '5':  'Agustus s.d Desember',
+    '4':  'September s.d Desember',
+    '3':  'Januari s.d Maret',
+    '2':  'Januari s.d Februari',
+    '1':  'Januari'
+  };
+  if (mapPeriode[bln]) {
+    document.getElementById('periodeInput').value = mapPeriode[bln];
   }
-
+}
   function submitPenilaian(e) {
   e.preventDefault();
   var btn = document.getElementById('btnSimpanNilai');
