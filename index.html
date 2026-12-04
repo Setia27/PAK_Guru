@@ -87,6 +87,7 @@
     <p style="font-size:13px; color:#666;">Pangkat dan golongan akan diperbarui. Saldo AK hanya direset menjadi <b>0</b> dan diarsipkan jika terjadi <b>kenaikan jenjang jabatan</b> (misal: III/b ke III/c atau III/d ke IV/a).</p>
     <form onsubmit="submitNaikPangkat(event)">
       <div class="form-group"><label>Pilih Guru</label><select id="pilihGuruNaik" required></select></div>
+      <select id="pilihGuruNaik" onchange="setGolonganOtomatis()" required></select>
       <div class="row">
         <div class="col form-group"><label>Golongan Baru</label>
           <select id="golBaru" required>
