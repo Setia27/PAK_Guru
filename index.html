@@ -22,7 +22,7 @@
   <div class="tabs">
     <button type="button" class="tab-btn active" onclick="bukaTab('tab-monitoring', this)">Monitoring & Cetak PAK</button>
     <button type="button" class="tab-btn" onclick="bukaTab('tab-input', this)">Input Penilaian Kinerja</button>
-    <button type="button" class="tab-btn" onclick="bukaTab('tab-naik', this)">Proses Naik Pangkat (Reset 0)</button>
+    <button type="button" class="tab-btn" onclick="bukaTab('tab-naik', this)">Update Kenaikan Pangkat</button>
     <button type="button" class="tab-btn" onclick="bukaTab('tab-guru', this)">Tambah Guru Baru</button>
   </div>
 
@@ -76,9 +76,9 @@
   </form>
 </div>
 
-  <div id="tab-naik" class="card">
-    <h3 style="margin-top:0; color:#198754;">Update Kenaikan Pangkat Guru</h3>
-    <p style="font-size:13px; color:#666;">Golongan akan diperbarui, riwayat lama diarsipkan, dan saldo AK direset menjadi <b>0</b>.</p>
+    <div id="tab-naik" class="card">
+    <h3 style="margin-top:0; color:#198754;">Update Kenaikan Pangkat / Jenjang Guru</h3>
+    <p style="font-size:13px; color:#666;">Pangkat dan golongan akan diperbarui. Saldo AK hanya direset menjadi <b>0</b> dan diarsipkan jika terjadi <b>kenaikan jenjang jabatan</b> (misal: III/b ke III/c atau III/d ke IV/a).</p>
     <form onsubmit="submitNaikPangkat(event)">
       <div class="form-group"><label>Pilih Guru</label><select id="pilihGuruNaik" required></select></div>
       <div class="row">
@@ -93,9 +93,9 @@
             <option value="IV/d">IV/d - Pembina Utama Madya</option>
           </select>
         </div>
-        <div class="col form-group"><label>TMT Golongan Baru</label><input type="text" id="tmtBaru" placeholder="01-10-2026" required></div>
+        <div class="col form-group"><label>TMT Golongan Baru</label><input type="text" id="tmtBaru" placeholder="Contoh: 01-06-2026" required></div>
       </div>
-      <button type="submit" class="btn btn-success">Konfirmasi Naik Pangkat & Reset Saldo 0</button>
+      <button type="submit" class="btn btn-success">Simpan Perubahan Pangkat</button>
     </form>
   </div>
 
