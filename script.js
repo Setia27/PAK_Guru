@@ -264,6 +264,34 @@ function cekStatusInput() {
     loadData();       // Muat ulang tabel monitoring (nama guru tetap bertahan)
   }).simpanPenilaian(form);
 }
+function setGolonganOtomatis() {
+  var selectGuru = document.getElementById('pilihGuruNaik');
+  var selectGol = document.getElementById('golBaru');
+  if (!selectGuru || !selectGol || selectGuru.selectedIndex < 0) return;
+
+  var teksGuru = selectGuru.options[selectGuru.selectedIndex].text;
+  var urutanGol = ['III/a', 'III/b', 'III/c', 'III/d', 'IV/a', 'IV/b', 'IV/c', 'IV/d', 'IV/e'];
+  var golSekarang = '';
+
+  for (var i = 0; i < urutanGol.length; i++) {
+    if (teksGuru.indexOf('(' + urutanGol[i] + ')') !== -1) {
+      golSekarang = urutanGol[i];
+      break;
+    }
+  }
+
+  var idx = urutanGol.indexOf(golSekarang);
+  var golTarget = (idx !== -1 && idx + 1 < urutanGol.length) ? urutanGol[idx + 1] : '';
+
+  for (var j = 0; j < selectGol.options.length; j++) {
+    if (selectGol.options[j].value === golTarget) {
+      selectGol.value = golTarget;
+      selectGol.options[j].disabled = false;
+    } else {
+      selectGol.options[j].disabled = true; // Kunci opsi lain agar tidak bisa turun pangkat/lompat
+    }
+  }
+}
 
     function submitNaikPangkat(e) {
     e.preventDefault();
